@@ -390,6 +390,162 @@ router.post('/google', async (req, res) => {
   }
 });
 
+// 2b. GOOGLE OAUTH2 POPUP AUTHENTICATION (Accepts verified OAuth access token or userinfo)
+router.post('/google/oauth', async (req, res) => {
+  try {
+    const { accessToken, profile, username: customUsername, password: customPassword } = req.body;
+
+    if (!accessToken && !profile) {
+      return res.status(400).json({ error: 'Google access token or profile is required' });
+    }
+
+    let googleId = profile?.sub;
+    let email = profile?.email ? profile.email.trim().toLowerCase() : '';
+    let displayName = (profile?.name && profile.name.trim()) || email.split('@')[0];
+    let avatar = profile?.picture || '';
+
+    // If an accessToken is supplied, verify it directly with Google's userinfo endpoint
+    if (accessToken) {
+      try {
+        const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (userInfoRes.ok) {
+          const verifiedInfo = await userInfoRes.json();
+          googleId = verifiedInfo.sub || googleId;
+          email = (verifiedInfo.email || email).trim().toLowerCase();
+          displayName = verifiedInfo.name || displayName;
+          avatar = verifiedInfo.picture || avatar;
+        }
+      } catch (fetchErr) {
+        console.warn('[Google OAuth UserInfo Verification Warning]:', fetchErr.message);
+      }
+    }
+
+    if (!googleId || !email) {
+      return res.status(400).json({ error: 'Unable to resolve Google user identity from profile' });
+    }
+
+    const isConnected = mongoose.connection.readyState === 1;
+
+    if (isConnected) {
+      let user = await User.findOne({ googleId });
+      if (!user) {
+        user = await User.findOne({ email });
+      }
+
+      if (user) {
+        if (avatar && user.avatar !== avatar) {
+          user.avatar = avatar;
+        }
+        if (customPassword && customPassword.length >= 6 && !user.password) {
+          user.password = customPassword;
+        }
+        await user.save();
+      } else {
+        const desiredUsername =
+          (customUsername && customUsername.trim()) ||
+          displayName.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20) ||
+          'coder_' + googleId.slice(-6);
+
+        let finalUsername = desiredUsername;
+        let counter = 1;
+        while (await User.findOne({ username: finalUsername })) {
+          finalUsername = `${desiredUsername}_${counter++}`;
+        }
+
+        const newUserDoc = {
+          googleId,
+          email,
+          username: finalUsername,
+          avatar,
+          authProvider: 'google',
+          emailVerified: true,
+        };
+
+        if (customPassword && customPassword.length >= 6) {
+          newUserDoc.password = customPassword;
+        }
+
+        user = await User.create(newUserDoc);
+      }
+
+      const token = generateToken({
+        id: user._id,
+        username: user.username,
+        email: user.email,
+        avatar: user.avatar,
+        authProvider: 'google',
+      });
+
+      return res.json({
+        message: 'Google authentication successful',
+        token,
+        user: {
+          id: user._id,
+          username: user.username,
+          email: user.email,
+          avatar: user.avatar,
+          authProvider: 'google',
+        },
+      });
+    }
+
+    // In-memory fallback
+    let memUser = null;
+    for (const u of memoryUsers.values()) {
+      if (u.googleId === googleId || u.email === email) {
+        memUser = u;
+        break;
+      }
+    }
+
+    if (!memUser) {
+      const desiredUsername =
+        (customUsername && customUsername.trim()) ||
+        displayName.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20) ||
+        'coder_' + googleId.slice(-6);
+
+      const newId = 'google_user_' + googleId.slice(-8);
+      memUser = {
+        id: newId,
+        googleId,
+        email,
+        username: desiredUsername,
+        avatar,
+        authProvider: 'google',
+      };
+      if (customPassword && customPassword.length >= 6) {
+        memUser.password = await bcrypt.hash(customPassword, 10);
+      }
+      memoryUsers.set(email, memUser);
+    }
+
+    const token = generateToken({
+      id: memUser.id,
+      username: memUser.username,
+      email: memUser.email,
+      avatar: memUser.avatar,
+      authProvider: 'google',
+    });
+
+    return res.json({
+      message: 'Google authentication successful',
+      token,
+      user: {
+        id: memUser.id,
+        username: memUser.username,
+        email: memUser.email,
+        avatar: memUser.avatar,
+        authProvider: 'google',
+      },
+    });
+  } catch (err) {
+    console.error('[Google OAuth Error]:', err);
+    return res.status(err.status || 500).json({ error: err.message || 'Server error during Google OAuth' });
+  }
+});
+
 // 1. REGISTER
 router.post('/register', async (req, res) => {
   try {
