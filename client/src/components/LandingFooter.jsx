@@ -1,7 +1,9 @@
 import React from 'react';
-import { Code2 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 export default function LandingFooter({ onNavigateToWorkspace }) {
+  const { t } = useLanguage();
+
   const handleScrollTo = (id) => {
     const el = document.getElementById(id);
     if (el) {
@@ -25,14 +27,14 @@ export default function LandingFooter({ onNavigateToWorkspace }) {
             </div>
 
             <p className="text-slate-400 text-xs sm:text-sm leading-relaxed max-w-sm">
-              A real-time collaborative coding workspace designed for students, software engineering teams, and pair programmers.
+              {t('footer.description')}
             </p>
           </div>
 
           {/* Navigation Links (Col 6-8) */}
           <div className="md:col-span-3 space-y-3">
             <span className="text-xs font-bold text-slate-200 uppercase tracking-wider block">
-              Navigation
+              {t('footer.navigation')}
             </span>
             <ul className="space-y-2">
               <li>
@@ -40,7 +42,7 @@ export default function LandingFooter({ onNavigateToWorkspace }) {
                   onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                   className="hover:text-sky-400 transition-colors cursor-pointer"
                 >
-                  Home
+                  {t('footer.home')}
                 </button>
               </li>
               <li>
@@ -48,7 +50,7 @@ export default function LandingFooter({ onNavigateToWorkspace }) {
                   onClick={() => handleScrollTo('features')}
                   className="hover:text-sky-400 transition-colors cursor-pointer"
                 >
-                  Features
+                  {t('footer.features')}
                 </button>
               </li>
               <li>
@@ -56,15 +58,7 @@ export default function LandingFooter({ onNavigateToWorkspace }) {
                   onClick={() => handleScrollTo('about')}
                   className="hover:text-sky-400 transition-colors cursor-pointer"
                 >
-                  About CodeTogether
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => handleScrollTo('how-it-works')}
-                  className="hover:text-sky-400 transition-colors cursor-pointer"
-                >
-                  How It Works
+                  {t('footer.about')}
                 </button>
               </li>
               <li>
@@ -72,38 +66,44 @@ export default function LandingFooter({ onNavigateToWorkspace }) {
                   onClick={() => handleScrollTo('technology')}
                   className="hover:text-sky-400 transition-colors cursor-pointer"
                 >
-                  Technology Stack
+                  {t('footer.techStack')}
                 </button>
               </li>
-            </ul>
-          </div>
-
-          {/* Product Links (Col 9-12) */}
-          <div className="md:col-span-4 space-y-3">
-            <span className="text-xs font-bold text-slate-200 uppercase tracking-wider block">
-              Workspace & Rooms
-            </span>
-            <ul className="space-y-2">
               <li>
                 <button
                   onClick={onNavigateToWorkspace}
-                  className="text-sky-400 font-semibold hover:text-sky-300 transition-colors cursor-pointer flex items-center gap-1.5"
+                  className="hover:text-sky-400 transition-colors cursor-pointer text-sky-400"
                 >
-                  <Code2 className="w-3.5 h-3.5" />
-                  <span>Launch Live Workspace</span>
+                  {t('footer.workspace')}
                 </button>
               </li>
-              <li className="text-slate-400">Default Room: <span className="font-mono text-slate-300">ASTU_DreamTeam</span></li>
-              <li className="text-slate-400">WebRTC Voice & Video mesh calls</li>
-              <li className="text-slate-400">Encrypted token authentication via Google</li>
             </ul>
+          </div>
+
+          {/* 3C Motto Column (Col 9-12) */}
+          <div className="md:col-span-4 space-y-3">
+            <span className="text-xs font-bold text-slate-200 uppercase tracking-wider block">
+              CodeTogether
+            </span>
+            <p className="text-slate-400 text-xs leading-relaxed">
+              {t('footer.motto')}
+            </p>
+            <div className="pt-2">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/60 border border-blue-700/40 text-[11px] text-sky-300">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>{t('workspace.liveSyncing')}</span>
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Credits & Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left text-slate-400 text-xs">
+        {/* Bottom Copyright */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500 text-[11px]">
           <div>
-            © {new Date().getFullYear()} CodeTogether. Built for collaborative developer learning.
+            © {new Date().getFullYear()} {t('footer.copyright')}
+          </div>
+          <div className="flex items-center gap-4">
+            <span>ASTU Software Engineering</span>
           </div>
         </div>
       </div>

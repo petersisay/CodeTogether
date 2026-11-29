@@ -33,6 +33,8 @@ import JSZip from 'jszip';
 import highlightCode from './SyntaxHighlighter.jsx';
 import CreateRoomModal from './CreateRoomModal.jsx';
 import CreateFileModal from './CreateFileModal.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import LanguageSwitcher from './LanguageSwitcher.jsx';
 
 export default function WorkspaceWindow({
   activeRoom,
@@ -45,6 +47,7 @@ export default function WorkspaceWindow({
   onNavigateToMeeting,
   onReturnToHome,
 }) {
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('App.jsx');
   const [files, setFiles] = useState({});
   const [activeNav, setActiveNav] = useState('Files'); // 'Rooms' | 'Files'
@@ -459,11 +462,11 @@ export default function WorkspaceWindow({
           {onReturnToHome && (
             <button
               onClick={onReturnToHome}
-              title="Return to Home"
+              title={t('workspace.returnHome')}
               className="p-1.5 rounded-lg bg-blue-950/60 border border-blue-800/40 hover:bg-blue-900/50 hover:text-white text-slate-300 transition-colors cursor-pointer flex items-center gap-1.5 text-xs font-medium"
             >
-              <ArrowLeft className="w-4 h-4 text-sky-400" />
-              <span className="hidden md:inline">Home</span>
+              <ArrowLeft className="w-4 h-4 text-sky-400 shrink-0" />
+              <span className="hidden md:inline">{t('workspace.returnHome')}</span>
             </button>
           )}
 
@@ -483,16 +486,16 @@ export default function WorkspaceWindow({
               onClick={() => setActiveNav(activeNav === 'Rooms' ? 'Files' : 'Rooms')}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E1F4D] border border-blue-700/50 hover:border-blue-400 text-xs text-slate-200 cursor-pointer transition-all"
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-sky-400" />
-              <span className="font-semibold">{activeRoom || 'ASTU_DreamTeam'}</span>
-              <ChevronDown className="w-3 h-3 text-slate-400 ml-0.5" />
+              <LayoutGrid className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span className="font-semibold truncate max-w-[120px] sm:max-w-none">{activeRoom || 'ASTU_DreamTeam'}</span>
+              <ChevronDown className="w-3 h-3 text-slate-400 ml-0.5 shrink-0" />
             </div>
           </div>
 
           {/* Connection Status Indicator */}
           <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/40 border border-emerald-500/30 text-[11px] text-emerald-400 font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>{connected ? 'Live Sync' : 'Connecting...'}</span>
+            <span>{connected ? t('common.live') : t('common.loading')}</span>
           </div>
         </div>
 
@@ -506,46 +509,46 @@ export default function WorkspaceWindow({
           {savedStatus && (
             <div className="flex items-center gap-1 text-[11px] text-emerald-400 animate-in fade-in">
               <Check className="w-3 h-3" />
-              <span>Saved</span>
+              <span>{t('common.saved')}</span>
             </div>
           )}
         </div>
 
         {/* Right Section: Call Triggers + Collaborators + Sidebar Toggles + Profile */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2.5">
           {/* Quick Voice & Video Actions */}
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => onNavigateToMeeting?.(activeRoom, 'audio')}
-              title="Start Voice Call"
+              title={t('workspace.audioCall')}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-950/70 border border-blue-700/50 hover:bg-blue-900/60 text-xs text-sky-300 hover:text-white transition-all cursor-pointer"
             >
-              <Phone className="w-3.5 h-3.5 text-sky-400" />
-              <span className="hidden xl:inline text-xs">Voice</span>
+              <Phone className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+              <span className="hidden xl:inline text-xs">{t('workspace.audioCall')}</span>
             </button>
             <button
               onClick={() => onNavigateToMeeting?.(activeRoom, 'video')}
-              title="Join Video Meeting"
+              title={t('workspace.videoCall')}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-xs font-medium text-white shadow-sm transition-all cursor-pointer"
             >
-              <Video className="w-3.5 h-3.5 text-cyan-200" />
-              <span className="hidden xl:inline text-xs">Video Call</span>
+              <Video className="w-3.5 h-3.5 text-cyan-200 shrink-0" />
+              <span className="hidden xl:inline text-xs">{t('workspace.videoCall')}</span>
             </button>
             <button
               onClick={handleExportProject}
               disabled={isExporting}
-              title="Export Project Files as ZIP for Local IDE (VS Code)"
+              title={t('workspace.exportZip')}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-950/80 hover:bg-blue-900/70 border border-blue-700/60 hover:border-blue-500/80 text-xs font-medium text-sky-300 hover:text-white transition-all cursor-pointer disabled:opacity-50"
             >
               {isExporting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
-                  <span className="hidden xl:inline text-xs">Exporting...</span>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400 shrink-0" />
+                  <span className="hidden xl:inline text-xs">{t('workspace.exporting')}</span>
                 </>
               ) : (
                 <>
-                  <Download className="w-3.5 h-3.5 text-sky-400" />
-                  <span className="hidden xl:inline text-xs">Export ZIP</span>
+                  <Download className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  <span className="hidden xl:inline text-xs">{t('workspace.exportZip')}</span>
                 </>
               )}
             </button>
@@ -554,7 +557,7 @@ export default function WorkspaceWindow({
           {/* Collaborator Avatars */}
           <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-400 font-medium">
             <span>{liveCollaborators.length}</span>
-            <span className="hidden xl:inline">online</span>
+            <span className="hidden xl:inline">{t('common.online')}</span>
           </div>
 
           {liveCollaborators.length > 0 && (
@@ -585,18 +588,23 @@ export default function WorkspaceWindow({
           <div className="hidden lg:flex items-center gap-1 border-l border-blue-900/40 pl-2">
             <button
               onClick={() => setShowLeftSidebar(!showLeftSidebar)}
-              title={showLeftSidebar ? 'Collapse File Tree' : 'Expand File Tree'}
+              title={showLeftSidebar ? 'Collapse' : 'Expand'}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-blue-900/40 transition-colors cursor-pointer"
             >
               {showLeftSidebar ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4 text-sky-400" />}
             </button>
             <button
               onClick={() => setShowRightSidebar(!showRightSidebar)}
-              title={showRightSidebar ? 'Collapse Team Chat' : 'Expand Team Chat'}
+              title={showRightSidebar ? 'Collapse' : 'Expand'}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-blue-900/40 transition-colors cursor-pointer"
             >
               {showRightSidebar ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4 text-sky-400" />}
             </button>
+          </div>
+
+          {/* Language Switcher */}
+          <div className="shrink-0">
+            <LanguageSwitcher compact />
           </div>
 
           {/* User Profile / Auth Button */}
@@ -611,15 +619,15 @@ export default function WorkspaceWindow({
                   <img
                     src={currentUser.avatar}
                     alt={currentUser.username}
-                    className="w-5 h-5 rounded-full object-cover"
+                    className="w-5 h-5 rounded-full object-cover shrink-0"
                   />
                 ) : (
-                  <span className="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center">
+                  <span className="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
                     {(currentUser.username || '?').charAt(0).toUpperCase()}
                   </span>
                 )}
-                <span className="font-medium max-w-[90px] truncate">{currentUser.username}</span>
-                <ChevronDown className="w-3 h-3 text-slate-400" />
+                <span className="font-medium max-w-[80px] sm:max-w-[100px] truncate">{currentUser.username}</span>
+                <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" />
               </button>
 
               {userMenuOpen && (
@@ -638,7 +646,7 @@ export default function WorkspaceWindow({
                     className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs text-red-400 hover:bg-red-950/40 hover:text-red-300 transition-colors cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
+                    <span>{t('navbar.signOut')}</span>
                   </button>
                 </div>
               )}
@@ -650,14 +658,14 @@ export default function WorkspaceWindow({
                 onClick={() => onOpenAuth?.('login')}
                 className="px-3 py-1 rounded-xl bg-blue-950/70 border border-blue-700/40 text-xs text-sky-300 hover:text-white hover:bg-blue-900/50 cursor-pointer transition-colors"
               >
-                Sign In
+                {t('navbar.signIn')}
               </button>
               <button
                 id="btn-signup-trigger"
                 onClick={() => onOpenAuth?.('register')}
                 className="px-3 py-1 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-medium text-white shadow-sm cursor-pointer transition-colors"
               >
-                Sign Up
+                {t('navbar.signUp')}
               </button>
             </div>
           )}
@@ -688,7 +696,7 @@ export default function WorkspaceWindow({
                 }`}
               >
                 <FolderCode className="w-3.5 h-3.5" />
-                <span>Files</span>
+                <span>{t('workspace.filesTab')}</span>
               </button>
               <button
                 onClick={() => setActiveNav('Rooms')}
@@ -699,7 +707,7 @@ export default function WorkspaceWindow({
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
-                <span>Rooms</span>
+                <span>{t('workspace.roomsTab')}</span>
               </button>
             </div>
 
@@ -707,12 +715,12 @@ export default function WorkspaceWindow({
             {activeNav === 'Files' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between px-1 text-xs font-semibold text-slate-300">
-                  <span className="uppercase tracking-wider text-[10px] text-slate-400">Project Files</span>
+                  <span className="uppercase tracking-wider text-[10px] text-slate-400">{t('workspace.filesTab')}</span>
                   <div className="flex items-center gap-1">
                     <button
                       onClick={handleExportProject}
                       disabled={isExporting}
-                      title="Download Project ZIP"
+                      title={t('workspace.exportZip')}
                       className="p-1 rounded-lg text-slate-400 hover:text-sky-300 hover:bg-blue-900/50 cursor-pointer flex items-center gap-1 text-[11px] transition-colors"
                     >
                       <Download className="w-3.5 h-3.5 text-sky-400" />
@@ -720,12 +728,12 @@ export default function WorkspaceWindow({
                     </button>
                     <button
                       id="btn-create-file-trigger"
-                      title="Add File"
+                      title={t('workspace.newFile')}
                       onClick={() => setIsCreateFileOpen(true)}
                       className="p-1 rounded-lg text-sky-400 hover:text-white hover:bg-blue-900/50 cursor-pointer flex items-center gap-1 text-[11px] transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>New File</span>
+                      <span>{t('workspace.newFile')}</span>
                     </button>
                   </div>
                 </div>
@@ -753,7 +761,7 @@ export default function WorkspaceWindow({
                           </div>
                           {Object.keys(files).length > 1 && (
                             <button
-                              title="Delete file"
+                              title={t('common.delete')}
                               onClick={(e) => handleDeleteFile(e, tab)}
                               className="opacity-0 group-hover:opacity-100 p-1 text-slate-400 hover:text-red-400 rounded transition-opacity"
                             >
@@ -765,7 +773,7 @@ export default function WorkspaceWindow({
                     })
                   ) : (
                     <div className="px-3 py-4 text-center text-xs text-slate-500 italic">
-                      No files loaded
+                      {t('workspace.noFiles')}
                     </div>
                   )}
                 </div>
@@ -776,14 +784,14 @@ export default function WorkspaceWindow({
             {activeNav === 'Rooms' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between px-1 text-xs font-semibold text-slate-300">
-                  <span className="uppercase tracking-wider text-[10px] text-slate-400">Available Rooms</span>
+                  <span className="uppercase tracking-wider text-[10px] text-slate-400">{t('workspace.roomsTab')}</span>
                   <button
-                    title="Create Room"
+                    title={t('workspace.newRoom')}
                     onClick={() => setIsCreateRoomOpen(true)}
                     className="p-1 rounded-lg text-sky-400 hover:text-white hover:bg-blue-900/50 cursor-pointer flex items-center gap-1 text-[11px]"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>New Room</span>
+                    <span>{t('workspace.newRoom')}</span>
                   </button>
                 </div>
 
@@ -809,14 +817,14 @@ export default function WorkspaceWindow({
                             <span className="truncate">{room.name}</span>
                           </div>
                           <span className="text-[10px] text-slate-400 px-1.5 py-0.5 rounded-full bg-blue-950/50 border border-blue-900/40">
-                            {room.online || 0} online
+                            {room.online || 0} {t('common.online')}
                           </span>
                         </div>
                       );
                     })
                   ) : (
                     <div className="px-3 py-4 text-center text-xs text-slate-500 italic">
-                      No rooms found
+                      {t('workspace.noRooms')}
                     </div>
                   )}
                 </div>
@@ -825,8 +833,8 @@ export default function WorkspaceWindow({
           </div>
 
           <div className="p-3 border-t border-blue-900/30 text-xs text-slate-400 flex items-center justify-between">
-            <span>Room: {activeRoom}</span>
-            <span className="text-[11px] text-emerald-400">Online</span>
+            <span className="truncate max-w-[140px]">{t('workspace.activeRoom')}: {activeRoom}</span>
+            <span className="text-[11px] text-emerald-400">{t('common.online')}</span>
           </div>
         </aside>
 
@@ -934,10 +942,10 @@ export default function WorkspaceWindow({
             <div className="flex items-center justify-between mb-3 text-xs font-semibold text-slate-200">
               <div className="flex items-center gap-1.5">
                 <Users className="w-3.5 h-3.5 text-sky-400" />
-                <span>Active Collaborators</span>
+                <span>{t('workspace.collaboratorsTitle')}</span>
               </div>
               <span className="text-[11px] text-emerald-400 font-semibold px-2 py-0.5 rounded-full bg-emerald-950/50 border border-emerald-500/30">
-                {liveCollaborators.length} Online
+                {liveCollaborators.length} {t('common.online')}
               </span>
             </div>
 
@@ -974,7 +982,7 @@ export default function WorkspaceWindow({
                 ))
               ) : (
                 <div className="py-3 px-2 text-center text-xs text-slate-400 italic">
-                  No other collaborators in this room right now
+                  {t('workspace.noCollaborators')}
                 </div>
               )}
             </div>
@@ -985,7 +993,7 @@ export default function WorkspaceWindow({
             <div className="flex items-center justify-between pb-2 text-xs font-semibold text-slate-200 border-b border-blue-900/30 mb-2">
               <div className="flex items-center gap-1.5">
                 <MessageSquare className="w-3.5 h-3.5 text-sky-400" />
-                <span>Room Discussion</span>
+                <span>{t('workspace.roomDiscussion')}</span>
               </div>
             </div>
 
@@ -1022,8 +1030,8 @@ export default function WorkspaceWindow({
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-500">
                   <MessageSquare className="w-8 h-8 text-slate-600 mb-2" />
-                  <p className="text-xs text-slate-400 font-medium">No messages yet</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Start collaborating with your team!</p>
+                  <p className="text-xs text-slate-400 font-medium">{t('workspace.noMessages')}</p>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{t('workspace.startDiscussion')}</p>
                 </div>
               )}
             </div>
@@ -1033,7 +1041,7 @@ export default function WorkspaceWindow({
               <input
                 type="text"
                 id="input-chat-box"
-                placeholder="Type a message to team..."
+                placeholder={t('workspace.typeMessagePlaceholder')}
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 className="flex-1 bg-[#0B1739] border border-blue-700/50 focus:border-blue-400 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-500 outline-none transition-colors"
@@ -1041,6 +1049,7 @@ export default function WorkspaceWindow({
               <button
                 type="submit"
                 id="btn-chat-send"
+                aria-label={t('workspace.send')}
                 className="w-8 h-8 rounded-xl bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-sm"
               >
                 <Send className="w-3.5 h-3.5" />
@@ -1061,7 +1070,7 @@ export default function WorkspaceWindow({
           }`}
         >
           <FileCode className="w-4 h-4" />
-          <span>Editor</span>
+          <span>{t('workspace.editorMobileTab')}</span>
         </button>
         <button
           onClick={() => setMobileTab('files')}
@@ -1070,7 +1079,7 @@ export default function WorkspaceWindow({
           }`}
         >
           <FolderCode className="w-4 h-4" />
-          <span>Files & Rooms</span>
+          <span>{t('workspace.filesMobileTab')}</span>
         </button>
         <button
           onClick={() => setMobileTab('chat')}
@@ -1079,7 +1088,7 @@ export default function WorkspaceWindow({
           }`}
         >
           <MessageSquare className="w-4 h-4" />
-          <span>Chat ({chatMessages.length})</span>
+          <span>{t('workspace.chatMobileTab')} ({chatMessages.length})</span>
         </button>
       </div>
 
@@ -1115,7 +1124,7 @@ export default function WorkspaceWindow({
                 <FolderArchive className="w-5 h-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-base font-bold text-white truncate">Project Exported Successfully</h3>
+                <h3 className="text-base font-bold text-white truncate">{t('workspace.exportModal.title')}</h3>
                 <p className="text-xs text-sky-300 font-mono mt-0.5 truncate">{exportModalData.filename}</p>
               </div>
             </div>
@@ -1142,7 +1151,7 @@ export default function WorkspaceWindow({
                 onClick={() => setExportModalData(null)}
                 className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition-colors cursor-pointer"
               >
-                Got It
+                {t('common.confirm')}
               </button>
             </div>
           </div>
@@ -1155,7 +1164,7 @@ export default function WorkspaceWindow({
           <div className="bg-[#0E1F4D] border border-red-500/40 rounded-2xl p-5 sm:p-6 max-w-sm w-full shadow-2xl text-left">
             <div className="flex items-center gap-3 mb-3 text-red-400">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              <h3 className="text-sm font-bold text-white">Project Export Failed</h3>
+              <h3 className="text-sm font-bold text-white">{t('common.error')}</h3>
             </div>
             <p className="text-xs text-slate-300 mb-4">{exportError}</p>
             <div className="flex justify-end">
@@ -1163,7 +1172,7 @@ export default function WorkspaceWindow({
                 onClick={() => setExportError(null)}
                 className="px-4 py-1.5 rounded-xl bg-red-900/40 hover:bg-red-800/60 border border-red-500/50 text-red-200 text-xs font-medium cursor-pointer"
               >
-                Dismiss
+                {t('common.close')}
               </button>
             </div>
           </div>

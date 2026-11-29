@@ -1,25 +1,12 @@
 import React from 'react';
-import { CheckCircle2, GraduationCap, Users2, Code2, Globe2 } from 'lucide-react';
+import { CheckCircle2, GraduationCap, Code2, Globe2 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 export default function AboutSection() {
-  const points = [
-    {
-      title: 'Crafted for Students & Engineers',
-      desc: 'Designed for ASTU students, software engineering teams, and distributed developers who learn faster by coding side-by-side.',
-    },
-    {
-      title: 'Eliminates Git Merge Conflicts',
-      desc: 'No more waiting for branches or resolving git push rejections during hackathons. Edit code concurrently with live feedback.',
-    },
-    {
-      title: 'Zero Local Setup Required',
-      desc: 'Launch directly in any modern browser. Code, debug, chat, and jump into voice/video calls without installing compilers or local dependencies.',
-    },
-    {
-      title: 'Persistent Cloud State',
-      desc: 'Rooms, source files, and conversation history are automatically preserved in MongoDB Atlas, ready whenever your team returns.',
-    },
-  ];
+  const { t } = useLanguage();
+
+  const translatedPoints = t('about.points');
+  const points = Array.isArray(translatedPoints) ? translatedPoints : [];
 
   return (
     <section id="about" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-left border-t border-blue-900/30">
@@ -27,19 +14,19 @@ export default function AboutSection() {
         {/* Left Column: Mission & Narrative */}
         <div className="lg:col-span-7 space-y-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-950/80 via-indigo-950/80 to-purple-950/80 border border-indigo-700/50 text-xs font-bold text-sky-300 uppercase tracking-wider shadow-[0_0_20px_rgba(99,102,241,0.25)]">
-            <GraduationCap className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Our Mission & Story</span>
+            <GraduationCap className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+            <span>{t('about.badge')}</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
-            Built for Developers Who{' '}
+            {t('about.titlePart1')}{' '}
             <span className="gradient-text-combined">
-              Create Together
+              {t('about.titlePart2')}
             </span>
           </h2>
 
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-            CodeTogether is a real-time collaborative workspace engineered to bridge the gap between individual programming and true teamwork. Whether you are pair programming for an ASTU class assignment, sprinting in a 48-hour hackathon, or mentoring a junior engineer, CodeTogether gives you one unified screen to think, code, and build simultaneously.
+            {t('about.description')}
           </p>
 
           {/* 4 Feature Checklist Items */}
@@ -58,7 +45,7 @@ export default function AboutSection() {
           </div>
         </div>
 
-        {/* Right Column: Visual Team Illustration & Glassmorphic Highlights */}
+        {/* Right Column: Visual Team Illustration */}
         <div className="lg:col-span-5 flex flex-col items-center justify-center">
           <div className="relative w-full max-w-md mx-auto">
             {/* Glowing Multi-Color Combined Backdrop */}
@@ -75,12 +62,12 @@ export default function AboutSection() {
               {/* Floating Pill Badges */}
               <div className="absolute top-5 right-5 px-3 py-1.5 rounded-xl bg-[#0E1F4D]/95 border border-cyan-500/40 backdrop-blur-md text-[11px] font-bold text-cyan-300 shadow-xl flex items-center gap-1.5">
                 <Code2 className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Concurrent Pair Coding</span>
+                <span>Pair Coding</span>
               </div>
 
               <div className="absolute bottom-5 left-5 px-3 py-1.5 rounded-xl bg-[#0E1F4D]/95 border border-purple-500/40 backdrop-blur-md text-[11px] font-bold text-purple-300 shadow-xl flex items-center gap-1.5">
                 <Globe2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>WebRTC P2P Voice & Video</span>
+                <span>WebRTC P2P</span>
               </div>
             </div>
           </div>

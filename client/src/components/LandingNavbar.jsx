@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, X, ChevronDown, LogOut, ArrowRight, Code2 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import LanguageSwitcher from './LanguageSwitcher.jsx';
 
 export default function LandingNavbar({
   currentUser,
@@ -9,12 +11,13 @@ export default function LandingNavbar({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const { t } = useLanguage();
 
   const navLinks = [
-    { name: 'Features', href: '#features' },
-    { name: 'About', href: '#about' },
-    { name: 'How It Works', href: '#how-it-works' },
-    { name: 'Tech Stack', href: '#technology' },
+    { name: t('navbar.features'), href: '#features' },
+    { name: t('navbar.about'), href: '#about' },
+    { name: t('navbar.howItWorks'), href: '#how-it-works' },
+    { name: t('navbar.techStack'), href: '#technology' },
   ];
 
   const handleScrollTo = (e, href) => {
@@ -41,7 +44,7 @@ export default function LandingNavbar({
         {/* Brand Logo */}
         <a
           href="/"
-          className="flex items-center gap-2.5 group cursor-pointer"
+          className="flex items-center gap-2.5 group cursor-pointer shrink-0"
         >
           <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#0E1F4D] border border-blue-500/50 p-0.5 shadow-[0_0_20px_rgba(56,189,248,0.35)] transition-transform group-hover:scale-105 flex items-center justify-center">
             <img
@@ -55,13 +58,13 @@ export default function LandingNavbar({
               Code<span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-300">Together</span>
             </span>
             <span className="text-[10px] text-slate-400 font-medium -mt-1 hidden sm:inline">
-              Live Coding Workspace
+              {t('navbar.logoSubtitle')}
             </span>
           </div>
         </a>
 
-        {/* Desktop Navigation Links (Visible on large screens >= 1024px) */}
-        <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
+        {/* Desktop Navigation Links (Visible on screens >= 1024px) */}
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
           {navLinks.map((link) => (
             <a
               key={link.name}
@@ -76,15 +79,17 @@ export default function LandingNavbar({
             onClick={handleWorkspaceAction}
             className="text-xs xl:text-sm font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1.5 transition-colors cursor-pointer group"
           >
-            <span>Workspace</span>
+            <span>{t('navbar.workspace')}</span>
             <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-900/60 border border-blue-600/40 text-sky-300 group-hover:border-sky-400/60 transition-colors">
-              Live
+              {t('common.live')}
             </span>
           </button>
         </nav>
 
-        {/* Desktop Right CTA Actions (Visible on large screens >= 1024px) */}
+        {/* Desktop Right CTA Actions + Language Switcher */}
         <div className="hidden lg:flex items-center gap-2.5 xl:gap-3">
+          <LanguageSwitcher compact />
+
           {currentUser ? (
             <div className="relative">
               <button
@@ -123,7 +128,7 @@ export default function LandingNavbar({
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-sky-300 hover:bg-blue-900/40 hover:text-white transition-colors cursor-pointer"
                   >
                     <Code2 className="w-3.5 h-3.5" />
-                    <span>Open Workspace</span>
+                    <span>{t('navbar.openWorkspace')}</span>
                   </button>
                   <button
                     onClick={() => {
@@ -133,7 +138,7 @@ export default function LandingNavbar({
                     className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-red-400 hover:bg-red-950/40 hover:text-red-300 transition-colors cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
+                    <span>{t('navbar.signOut')}</span>
                   </button>
                 </div>
               )}
@@ -145,29 +150,31 @@ export default function LandingNavbar({
                 onClick={() => onOpenAuth?.('login')}
                 className="px-3.5 xl:px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-blue-950/40 transition-colors cursor-pointer"
               >
-                Sign In
+                {t('navbar.signIn')}
               </button>
               <button
                 id="btn-signup-trigger"
                 onClick={() => onOpenAuth?.('register')}
                 className="hidden xl:inline-flex px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-xs font-medium text-white shadow-[0_0_15px_rgba(99,102,241,0.35)] transition-all cursor-pointer"
               >
-                Sign Up
+                {t('navbar.signUp')}
               </button>
             </div>
           )}
 
           <button
             onClick={handleWorkspaceAction}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl btn-combined text-white font-medium text-xs transition-all cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl btn-combined text-white font-medium text-xs transition-all cursor-pointer active:scale-95 shrink-0"
           >
-            <span>Launch Workspace</span>
+            <span>{t('navbar.workspace')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {/* Tablet & Mobile Right Actions + Menu Toggle (< 1024px) */}
         <div className="flex lg:hidden items-center gap-2 sm:gap-3">
+          <LanguageSwitcher compact className="sm:inline-flex" />
+
           {currentUser ? (
             <div className="relative">
               <button
@@ -199,20 +206,20 @@ export default function LandingNavbar({
                       setUserDropdownOpen(false);
                       onNavigateToWorkspace();
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-sky-300 hover:bg-blue-900/40 text-left"
+                    className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-sky-300 hover:bg-blue-900/40 text-left cursor-pointer"
                   >
                     <Code2 className="w-3.5 h-3.5" />
-                    <span>Workspace</span>
+                    <span>{t('navbar.workspace')}</span>
                   </button>
                   <button
                     onClick={() => {
                       setUserDropdownOpen(false);
                       onSignOut?.();
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-red-400 hover:bg-red-950/40 text-left"
+                    className="w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs text-red-400 hover:bg-red-950/40 text-left cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
+                    <span>{t('navbar.signOut')}</span>
                   </button>
                 </div>
               )}
@@ -222,16 +229,15 @@ export default function LandingNavbar({
               onClick={() => onOpenAuth?.('login')}
               className="hidden sm:inline-flex px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-blue-950/40 transition-colors cursor-pointer"
             >
-              Sign In
+              {t('navbar.signIn')}
             </button>
           )}
 
           <button
             onClick={handleWorkspaceAction}
-            className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl btn-combined text-white font-medium text-xs shadow-md cursor-pointer active:scale-95"
+            className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-xl btn-combined text-white font-medium text-xs shadow-md cursor-pointer active:scale-95 shrink-0"
           >
-            <span className="hidden sm:inline">Launch Workspace</span>
-            <span className="sm:hidden">Workspace</span>
+            <span>{t('navbar.workspace')}</span>
             <ArrowRight className="w-3.5 h-3.5 hidden sm:inline" />
           </button>
 
@@ -249,8 +255,18 @@ export default function LandingNavbar({
       {/* Mobile & Tablet Drawer (Visible below lg / 1024px) */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-blue-700/40 bg-[#0B1739]/98 backdrop-blur-2xl px-5 py-5 space-y-4 text-left shadow-2xl animate-in slide-in-from-top-2 duration-150">
+          {/* Language Selection Row in Mobile Menu */}
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-blue-950/50 border border-blue-800/40">
+            <span className="text-xs font-medium text-slate-300 flex items-center gap-2">
+              <span>{t('common.language')}</span>
+            </span>
+            <LanguageSwitcher />
+          </div>
+
           <div className="space-y-1">
-            <p className="px-3 text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Navigation</p>
+            <p className="px-3 text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              {t('navbar.menu')}
+            </p>
             {navLinks.map((link) => (
               <a
                 key={link.name}
@@ -271,10 +287,10 @@ export default function LandingNavbar({
             >
               <span className="flex items-center gap-2">
                 <Code2 className="w-4 h-4 text-sky-400" />
-                <span>Live Workspace</span>
+                <span>{t('navbar.workspace')}</span>
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-900/70 border border-blue-500/50 text-sky-300 font-bold">
-                Online
+                {t('common.online')}
               </span>
             </button>
           </div>
@@ -309,7 +325,7 @@ export default function LandingNavbar({
                     }}
                     className="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold text-center transition-colors cursor-pointer"
                   >
-                    Open Workspace
+                    {t('navbar.openWorkspace')}
                   </button>
                   <button
                     onClick={() => {
@@ -318,7 +334,7 @@ export default function LandingNavbar({
                     }}
                     className="py-2.5 rounded-xl bg-red-950/50 border border-red-800/40 hover:bg-red-900/50 text-red-300 text-xs font-semibold text-center transition-colors cursor-pointer"
                   >
-                    Sign Out
+                    {t('navbar.signOut')}
                   </button>
                 </div>
               </div>
@@ -332,7 +348,7 @@ export default function LandingNavbar({
                     }}
                     className="w-full py-2.5 rounded-xl bg-blue-950/70 border border-blue-800/50 text-xs text-sky-300 font-semibold text-center hover:bg-blue-900/50 transition-colors cursor-pointer"
                   >
-                    Sign In
+                    {t('navbar.signIn')}
                   </button>
                   <button
                     onClick={() => {
@@ -341,7 +357,7 @@ export default function LandingNavbar({
                     }}
                     className="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-xs text-white font-semibold text-center shadow-md transition-all cursor-pointer"
                   >
-                    Sign Up
+                    {t('navbar.signUp')}
                   </button>
                 </div>
                 <button
@@ -351,7 +367,7 @@ export default function LandingNavbar({
                   }}
                   className="w-full py-3 rounded-xl btn-combined text-white font-semibold text-xs text-center shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-95"
                 >
-                  <span>Launch Workspace</span>
+                  <span>{t('navbar.openWorkspace')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

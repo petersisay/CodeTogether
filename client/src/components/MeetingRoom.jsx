@@ -13,6 +13,8 @@ import {
   Volume2,
   Share2,
 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext.jsx';
+import LanguageSwitcher from './LanguageSwitcher.jsx';
 
 const ICE_SERVERS = {
   iceServers: [
@@ -49,6 +51,7 @@ export default function MeetingRoom({
   const [errorMsg, setErrorMsg] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
+  const { t } = useLanguage();
 
   const localVideoRef = useRef(null);
   const peerConnectionsRef = useRef(new Map()); // socketId -> RTCPeerConnection
@@ -459,14 +462,14 @@ export default function MeetingRoom({
   return (
     <div className="min-h-screen bg-[#0B1739] text-slate-100 flex flex-col justify-between p-3 sm:p-5 select-none font-sans">
       {/* 1. TOP HEADER */}
-      <div className="w-full max-w-6xl mx-auto flex items-center justify-between px-4 py-3 rounded-2xl bg-[#0E1F4D] border border-blue-800/40 shadow-[0_0_30px_rgba(37,99,235,0.25)]">
+      <div className="w-full max-w-6xl mx-auto flex items-center justify-between px-4 py-3 rounded-2xl bg-[#0E1F4D] border border-blue-800/40 shadow-[0_0_30px_rgba(37,99,235,0.25)] flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <button
             onClick={onReturnToWorkspace}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-950/60 border border-blue-800/40 hover:bg-blue-900/50 text-xs font-medium text-sky-300 hover:text-white transition-all cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Workspace</span>
+            <span>{t('meeting.returnToWorkspace')}</span>
           </button>
 
           <div className="h-5 w-[1px] bg-blue-900/50 hidden sm:block"></div>
@@ -475,7 +478,7 @@ export default function MeetingRoom({
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm text-white">{meetingId}</span>
               <span className="px-2 py-0.5 rounded-full bg-blue-900/40 text-[10px] text-sky-400 border border-blue-700/40 font-mono">
-                {initialMode === 'video' ? 'Video Meeting' : 'Voice Room'}
+                {initialMode === 'video' ? t('meeting.videoMode') : t('meeting.audioOnlyMode')}
               </span>
             </div>
             <div className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
@@ -483,26 +486,28 @@ export default function MeetingRoom({
               <span>•</span>
               <span className="flex items-center gap-1">
                 <Users className="w-3 h-3 text-sky-400" />
-                <span>{participants.length + 1} participant{participants.length + 1 > 1 ? 's' : ''}</span>
+                <span>{t('meeting.participantsCount', { count: participants.length + 1 })}</span>
               </span>
             </div>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher compact />
+
           <button
             onClick={copyMeetingLink}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B1739] border border-blue-700/40 hover:border-blue-500/50 text-xs text-slate-300 hover:text-white transition-colors cursor-pointer"
           >
             {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-sky-400" />}
-            <span className="hidden sm:inline">{copiedLink ? 'Copied' : 'Share Link'}</span>
+            <span className="hidden sm:inline">{copiedLink ? t('meeting.linkCopied') : t('meeting.copyLink')}</span>
           </button>
 
           <button
             onClick={onOpenAuth}
             className="px-2.5 py-1.5 rounded-xl bg-blue-950/70 border border-blue-700/40 text-xs text-sky-300 hover:text-white hover:bg-blue-900/50 transition-colors cursor-pointer"
           >
-            {currentUser ? currentUser.username : 'Sign In'}
+            {currentUser ? currentUser.username : t('navbar.signIn')}
           </button>
         </div>
       </div>
@@ -578,18 +583,18 @@ export default function MeetingRoom({
             {/* Bottom status badge */}
             <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between px-3 py-1.5 rounded-xl bg-black/60 backdrop-blur-md text-xs">
               <span className="font-medium text-slate-200">
-                {currentUser?.username || 'You'} (You)
+                {currentUser?.username || t('meeting.you')} ({t('meeting.you')})
               </span>
               <div className="flex items-center gap-2">
                 {!micActive && (
-                  <span className="p-1 rounded bg-red-600/80 text-white" title="Muted">
+                  <span className="p-1 rounded bg-red-600/80 text-white" title={t('meeting.micMute')}>
                     <MicOff className="w-3 h-3" />
                   </span>
                 )}
                 {isSpeakingLocal && (
                   <span className="flex items-center gap-1 text-[10px] text-emerald-400">
                     <Volume2 className="w-3 h-3 animate-pulse" />
-                    <span>Speaking</span>
+                    <span>{t('meeting.speaking')}</span>
                   </span>
                 )}
               </div>
@@ -609,6 +614,7 @@ export default function MeetingRoom({
                 stream={stream}
                 isSpeaking={isPeerSpeaking}
                 connectionState={state}
+                t={t}
               />
             );
           })}
@@ -616,7 +622,7 @@ export default function MeetingRoom({
       </div>
 
       {/* 4. FLOATING CONTROL BAR */}
-      <div className="w-full max-w-md mx-auto mb-2 flex items-center justify-center gap-3 px-5 py-3 rounded-full bg-[#0D1C44]/95 border border-blue-600/50 shadow-[0_0_40px_rgba(37,99,235,0.35)] backdrop-blur-lg">
+      <div className="w-full max-w-md mx-auto mb-2 flex items-center justify-center gap-3 px-5 py-3 rounded-full bg-[#0D1C44]/95 border border-blue-600/50 shadow-[0_0_40px_rgba(37,99,235,0.35)] backdrop-blur-lg flex-wrap">
         {/* Microphone Toggle */}
         <button
           onClick={toggleMic}
@@ -625,7 +631,7 @@ export default function MeetingRoom({
               ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_15px_rgba(37,99,235,0.4)]'
               : 'bg-red-600 hover:bg-red-500 text-white shadow-[0_0_15px_rgba(220,38,38,0.4)]'
           }`}
-          title={micActive ? 'Mute Microphone' : 'Unmute Microphone'}
+          title={micActive ? t('meeting.micMute') : t('meeting.micUnmute')}
         >
           {micActive ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
         </button>
@@ -638,7 +644,7 @@ export default function MeetingRoom({
               ? 'bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_15px_rgba(37,99,235,0.4)]'
               : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
           }`}
-          title={cameraActive ? 'Turn Off Camera' : 'Turn On Camera'}
+          title={cameraActive ? t('meeting.cameraOff') : t('meeting.cameraOn')}
         >
           {cameraActive ? <VideoIcon className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
         </button>
@@ -647,7 +653,7 @@ export default function MeetingRoom({
         <button
           onClick={copyMeetingLink}
           className="p-3 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-all cursor-pointer"
-          title="Share Meeting Link"
+          title={t('meeting.copyLink')}
         >
           <Share2 className="w-4 h-4" />
         </button>
@@ -656,10 +662,10 @@ export default function MeetingRoom({
         <button
           onClick={onReturnToWorkspace}
           className="px-5 py-3 rounded-full bg-red-600 hover:bg-red-500 text-white font-medium text-xs flex items-center gap-2 shadow-[0_0_20px_rgba(220,38,38,0.5)] transition-all cursor-pointer"
-          title="Leave Meeting"
+          title={t('meeting.leaveMeeting')}
         >
           <PhoneOff className="w-4 h-4" />
-          <span>Leave Call</span>
+          <span>{t('meeting.leaveMeeting')}</span>
         </button>
       </div>
     </div>
@@ -667,7 +673,7 @@ export default function MeetingRoom({
 }
 
 // Remote Participant Subcomponent
-function RemoteParticipantTile({ peer, stream, isSpeaking, connectionState }) {
+function RemoteParticipantTile({ peer, stream, isSpeaking, connectionState, t }) {
   const videoRef = useRef(null);
 
   useEffect(() => {
@@ -730,20 +736,20 @@ function RemoteParticipantTile({ peer, stream, isSpeaking, connectionState }) {
         <span className="font-medium text-slate-200">{peer.username}</span>
         <div className="flex items-center gap-2">
           {connectionState === 'connecting' && (
-            <span className="text-[10px] text-amber-400">Connecting...</span>
+            <span className="text-[10px] text-amber-400">{t ? t('meeting.connecting') : 'Connecting...'}</span>
           )}
           {connectionState === 'failed' && (
-            <span className="text-[10px] text-red-400">Connection Failed</span>
+            <span className="text-[10px] text-red-400">{t ? t('common.error') : 'Connection Failed'}</span>
           )}
           {!peer.micActive && (
-            <span className="p-1 rounded bg-red-600/80 text-white" title="Muted">
+            <span className="p-1 rounded bg-red-600/80 text-white" title={t ? t('meeting.micMute') : 'Muted'}>
               <MicOff className="w-3 h-3" />
             </span>
           )}
           {isSpeaking && (
             <span className="flex items-center gap-1 text-[10px] text-emerald-400">
               <Volume2 className="w-3 h-3 animate-pulse" />
-              <span>Speaking</span>
+              <span>{t ? t('meeting.speaking') : 'Speaking'}</span>
             </span>
           )}
         </div>

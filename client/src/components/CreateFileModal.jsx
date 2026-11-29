@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { X, FileCode } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 export default function CreateFileModal({ isOpen, onClose, onFileCreated, activeRoom }) {
   const [filename, setFilename] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { t } = useLanguage();
 
   if (!isOpen) return null;
 
@@ -50,53 +52,53 @@ export default function CreateFileModal({ isOpen, onClose, onFileCreated, active
         <div className="flex items-center justify-between px-5 py-4 border-b border-blue-800/40 bg-[#12255C]">
           <div className="flex items-center gap-2">
             <FileCode className="w-4 h-4 text-sky-400" />
-            <h3 className="text-sm font-bold text-white">Create New File</h3>
+            <h3 className="text-sm font-bold text-white">{t('createFileModal.title')}</h3>
           </div>
           <button
             onClick={onClose}
+            aria-label={t('common.close')}
             className="w-6 h-6 rounded-lg text-slate-400 hover:text-white hover:bg-blue-900/40 flex items-center justify-center cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 space-y-3.5">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {error && (
-            <div className="p-2 rounded-lg bg-red-950/60 border border-red-500/40 text-red-300 text-xs">
+            <div className="p-3 rounded-xl bg-red-950/60 border border-red-500/50 text-xs text-red-300">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1">
-              File Name (e.g. <span className="text-sky-400">utils.js</span>, <span className="text-sky-400">Header.jsx</span>)
+            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+              {t('createFileModal.label')}
             </label>
             <input
               type="text"
-              id="input-create-filename"
               required
+              autoFocus
               value={filename}
               onChange={(e) => setFilename(e.target.value)}
-              placeholder="filename.js"
-              className="w-full px-3 py-1.5 rounded-xl bg-[#0B1739] border border-blue-700/50 focus:border-blue-400 text-xs text-white placeholder-slate-500 outline-none font-code"
+              placeholder={t('createFileModal.placeholder')}
+              className="w-full px-3 py-2.5 rounded-xl bg-[#0B1739] border border-blue-700/50 focus:border-blue-400 text-xs text-white placeholder-slate-500 outline-none transition-colors"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex items-center justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded-xl bg-[#0B1739] hover:bg-[#12255C] border border-blue-700/40 text-slate-300 text-xs cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-blue-900/30 transition-colors cursor-pointer"
             >
-              Cancel
+              {t('createFileModal.cancelBtn')}
             </button>
             <button
               type="submit"
-              id="btn-submit-create-file"
-              disabled={loading}
-              className="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium cursor-pointer shadow-[0_0_15px_rgba(37,99,235,0.4)] disabled:opacity-60"
+              disabled={loading || !filename.trim()}
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-xs font-semibold text-white transition-colors cursor-pointer shadow-sm"
             >
-              {loading ? 'Creating...' : 'Create File'}
+              {loading ? t('createFileModal.creatingBtn') : t('createFileModal.submitBtn')}
             </button>
           </div>
         </form>

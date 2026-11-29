@@ -15,9 +15,13 @@
   body {
     background-color: #0B1739;
     color: #F1F5F9;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Noto Sans Ethiopic', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
   }
+}
+
+html[lang="am"], .lang-am {
+  font-family: 'Noto Sans Ethiopic', 'Inter', system-ui, -apple-system, sans-serif;
 }
 
 .font-handwriting {
