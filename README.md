@@ -373,12 +373,12 @@ CodeTogether provides comprehensive, modular documentation across every architec
 | 📄 [**Final Production Handoff Report (`docs/FINAL_PROJECT_REPORT.md`)**](docs/FINAL_PROJECT_REPORT.md) | Complete audit report, benchmark results, production sign-off, and handoff documentation. |
 
 ---
-
+<!--
 ## ⚠️ Known Limitations
 
 1. **One-Way Project Export**: Exporting project files generates a standalone ZIP archive for local editing. It does not establish a persistent background synchronization daemon between local IDEs and CodeTogether rooms.
 2. **Mesh WebRTC Network Topology**: Video and audio meetings utilize peer-to-peer mesh WebRTC connections, optimal for small development teams (up to 6–8 active video streams simultaneously).
-
+-->
 ---
 
 ## 📄 License
